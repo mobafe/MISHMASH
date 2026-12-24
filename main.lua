@@ -1,19 +1,26 @@
+minigame = "maze"
+
+-- the cat's tiny animation slideshow.
 local frames
 local currentFrame = 1
 local frameTimer = 0
 local frameDuration = 0.5
-minigame = 1
---CODE CLEANUP TIME
 
-
-if minigame == "maze" then
+-- these are where the cat is and where the cat is going.
+local x, y = 100, 100
+local startX, startY = x, y
+local targetX, targetY = x, y
+local moveElapsed = 0
+local moveDuration = 0.2
+local spriteScale = 0.7
+local moving = false
 
 local function loadMazeFrames()
     if frames then
         return
     end
 
-    -- nearest filtering keeps the scaled sprite crispy crisp.
+    -- load the pictures once; PNGs every frame would be chaos.
     love.graphics.setDefaultFilter("nearest", "nearest")
     frames = {
         love.graphics.newImage("assets/mazecat1.png"),
@@ -27,40 +34,85 @@ function love.load()
     end
 end
 
--- advance frames on the game loop instead of blocking it with a wait loop.
 function love.update(dt)
     if minigame ~= "maze" then
         return
     end
 
     loadMazeFrames()
+
+    -- flip the cat picture every half-second. Fancy animation technology.
     frameTimer = frameTimer + dt
 
     while frameTimer >= frameDuration do
         frameTimer = frameTimer - frameDuration
         currentFrame = currentFrame % #frames + 1
     end
-end
 
--- F11 toggles between windowed and desktop fullscreen.
-function love.keypressed(key)
-    if key == "f11" then
-        love.window.setFullscreen(not love.window.getFullscreen(), "desktop")
+    if moving then
+        moveElapsed = math.min(moveElapsed + dt, moveDuration)
+        local progress = moveElapsed / moveDuration
+        local easeOut = 1 - (1 - progress) ^ 2
+
+        -- sart zoomy, end gentle: the cat has excellent brakes.
+        x = startX + (targetX - startX) * easeOut
+        y = startY + (targetY - startY) * easeOut
+
+        if progress >= 1 then
+            x, y = targetX, targetY
+            moving = false
+        end
     end
 end
 
+function love.keypressed(key, scancode, isrepeat)
+    if isrepeat then
+        -- ignore the keyboard's auto-repeat spamdw.
+        return
+    end
+
+    if key == "f11" then
+        love.window.setFullscreen(not love.window.getFullscreen(), "desktop")
+        return
+    end
+
+    if minigame ~= "maze" or moving then
+        return
+    end
+
+    loadMazeFrames()
+
+    -- each arrow moves one on-screen cat-sized step.
+    local dx, dy = 0, 0
+    if key == "left" then
+        dx = -frames[currentFrame]:getWidth() * spriteScale
+    elseif key == "right" then
+        dx = frames[currentFrame]:getWidth() * spriteScale
+    elseif key == "up" then
+        dy = -frames[currentFrame]:getHeight() * spriteScale
+    elseif key == "down" then
+        dy = frames[currentFrame]:getHeight() * spriteScale
+    else
+        -- not an arrow? the cat stays put. sensible cat.
+        return
+    end
+
+    startX, startY = x, y
+    targetX, targetY = x + dx, y + dy
+    moveElapsed = 0
+    moving = true
+end
+
 function love.draw()
+    -- black void background. very dramatic.
     love.graphics.clear(0, 0, 0)
+
     if minigame ~= "maze" then
-        love.graphics.setColor(1, 1, 1, 1)
         return
     end
 
     loadMazeFrames()
     love.graphics.setColor(1, 1, 1, 1)
-    love.graphics.draw(frames[currentFrame], 100, 100, 0, 0.7, 0.7)
-    love.graphics.setColor(1, 1, 1, 1)
-end
-else
-    love.graphics.setColor(1, 1, 1, 0)
+    -- sme scale used for calculating the movement step...... matching is cool.
+    love.graphics.draw(frames[currentFrame], x, y, 0, spriteScale, spriteScale)
 end
