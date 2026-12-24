@@ -1,68 +1,66 @@
-print ("hello")
-print ("1234 i declare a thumb war")
-
-local game = "gta6"
-local graphics = "good"
-local music = "good"
-local hackers = "no"
-local studio = "rockstar"
+local frames
+local currentFrame = 1
+local frameTimer = 0
+local frameDuration = 0.5
+minigame = 1
+--CODE CLEANUP TIME
 
 
---fullscreen!!!!
---never mind bybylocal starcat
+if minigame == "maze" then
 
---load starcat
---byebye nvm  function love.load()
---    starcat = love.graphics.newImage("starcat.png")
------end
+local function loadMazeFrames()
+    if frames then
+        return
+    end
 
+    -- nearest filtering keeps the scaled sprite crispy crisp.
+    love.graphics.setDefaultFilter("nearest", "nearest")
+    frames = {
+        love.graphics.newImage("assets/mazecat1.png"),
+        love.graphics.newImage("assets/mazecat2.png")
+    }
+end
+
+function love.load()
+    if minigame == "maze" then
+        loadMazeFrames()
+    end
+end
+
+-- advance frames on the game loop instead of blocking it with a wait loop.
+function love.update(dt)
+    if minigame ~= "maze" then
+        return
+    end
+
+    loadMazeFrames()
+    frameTimer = frameTimer + dt
+
+    while frameTimer >= frameDuration do
+        frameTimer = frameTimer - frameDuration
+        currentFrame = currentFrame % #frames + 1
+    end
+end
+
+-- F11 toggles between windowed and desktop fullscreen.
 function love.keypressed(key)
     if key == "f11" then
         love.window.setFullscreen(not love.window.getFullscreen(), "desktop")
     end
 end
-local starcat
 
 function love.draw()
     love.graphics.clear(0, 0, 0)
-    love.graphics.setColor(1, 1, 1, 0.5)
-    love.graphics.draw(starcat, 100, 100,0,0.7,0.7)
+    if minigame ~= "maze" then
+        love.graphics.setColor(1, 1, 1, 1)
+        return
+    end
+
+    loadMazeFrames()
     love.graphics.setColor(1, 1, 1, 1)
-end --!!!! finally
-
-
-
-
-local gameWidth, gameHeight = 1280, 720
-local scale, offsetX, offsetY
---local starcat
---starcat was just a placeholder name but i think i might actually call him starcat now lol
-
-local function updatescale(width, height)
-    scale = math.min(width / gameWidth, height / gameHeight)
-    offsetX = math.floor((width - gameWidth * scale) / 2)
-    offsetY = math.floor((height - gameHeight * scale)/2)
+    love.graphics.draw(frames[currentFrame], 100, 100, 0, 0.7, 0.7)
+    love.graphics.setColor(1, 1, 1, 1)
 end
-
-function love.load()
-    love.graphics.setDefaultFilter("nearest", "nearest")
-    starcat = love.graphics.newImage("starcat.png")
-                           updatescale(love.graphics.getDimensions())
-                                           --goofy doodoo aah spacing 
-
-                                           end
---ill just keep this here cause its funny.
-                                           function love.resize(width, height)
-                                            updatescale(width, height)
-                                           end--!!!
-
-
-
-
-
-
-
-
-                        
-
-
+else
+    love.graphics.setColor(1, 1, 1, 0)
+end
