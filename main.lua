@@ -64,7 +64,8 @@ function love.update(dt)
         end
     end
 end
-
+--you know, the longe i code this the more i feel like it isnt worth it but i have to get to 120 hours to get that pc!!! am i right guys!!!! yay!
+--any ways, it is 24/12/26 and ima round up for today.. good progress so far, first minigame done. i still have more but i can do it, i know i can.
 function love.keypressed(key, scancode, isrepeat)
     if isrepeat then
         -- ignore the keyboard's auto-repeat spamdw.
@@ -116,3 +117,6 @@ function love.draw()
     -- sme scale used for calculating the movement step...... matching is cool.
     love.graphics.draw(frames[currentFrame], x, y, 0, spriteScale, spriteScale)
 end
+
+
+
